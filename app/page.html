@@ -1,0 +1,191 @@
+<title>Flown vs Great Circle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="How much further flights fly than the great-circle distance, and why a cost-per-mile KPI should use the great circle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/*STYLE*/
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <p class="kicker">Travel-spend analytics · distance basis</p>
+    <h1>Flown vs great circle</h1>
+    <p class="lede">The distance between two airports is fixed. The distance an aircraft flies between them is not. Pick a route and two carriers to see where the extra miles come from, and why a cost-per-mile KPI should leave them out.</p>
+  </header>
+
+  <section class="presets" aria-label="Example routes">
+    <div class="chips" id="presets"></div>
+    <p class="preset-note" id="presetNote"></p>
+  </section>
+
+  <main class="bench">
+    <div class="globe-col">
+      <figure class="globe-card">
+        <div class="globe-box" id="globeBox">
+          <canvas id="globe" role="img" aria-label="Globe with the great circle and each carrier's path"></canvas>
+          <div class="legend" aria-hidden="true">
+            <span><i class="sw gc"></i>Great circle</span>
+            <span><i class="sw a"></i>Carrier A</span>
+            <span><i class="sw b"></i>Carrier B</span>
+            <span><i class="sw x"></i>Closed to A ╱ or B ╲</span>
+          </div>
+          <div class="map-msg" id="mapMsg" hidden></div>
+          <div class="clock" id="clock" hidden></div>
+          <p class="hint" id="hint">Drag to turn · scroll or pinch to zoom</p>
+          <div class="map-tools">
+            <button class="tool primary" id="fly" type="button">▶ Fly both</button>
+            <button class="tool" id="recentre" type="button">Re-centre</button>
+            <button class="tool" id="zoomOut" type="button" aria-label="Zoom out">−</button>
+            <button class="tool" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <figcaption class="route-line" id="routeLine"></figcaption>
+      </figure>
+      <div class="headline" id="headline" aria-live="polite"></div>
+    </div>
+
+    <div class="panel-col">
+      <section class="card">
+        <div class="card-head"><h2>Route</h2><span class="small">1,151 airports with scheduled service</span></div>
+        <div class="route-form">
+          <label class="field"><span class="label">From</span><input id="from" list="airportList" autocomplete="off" spellcheck="false"><span class="ap-name" id="fromName"></span></label>
+          <button class="swap" id="swap" type="button" aria-label="Swap origin and destination">⇄</button>
+          <label class="field"><span class="label">To</span><input id="to" list="airportList" autocomplete="off" spellcheck="false"><span class="ap-name" id="toName"></span></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Carriers</h2><span class="small">Same ticket, different rules about where they may fly</span></div>
+        <div class="carriers">
+          <div class="carrier a" data-k="A">
+            <h3><i class="dot"></i>Carrier A</h3>
+            <label class="field"><span class="label">Based in</span><select data-role="type"></select></label>
+            <div><span class="label">Does not enter</span><div class="avoid" data-role="avoid"></div></div>
+            <p class="crosses" data-role="crosses"></p>
+          </div>
+          <div class="carrier b" data-k="B">
+            <h3><i class="dot"></i>Carrier B</h3>
+            <label class="field"><span class="label">Based in</span><select data-role="type"></select></label>
+            <div><span class="label">Does not enter</span><div class="avoid" data-role="avoid"></div></div>
+            <p class="crosses" data-role="crosses"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Assumptions</h2><button class="reset" id="reset" type="button" hidden>Use published values</button></div>
+        <div class="sliders">
+          <label class="slider">
+            <span class="top"><span class="label">En-route extension</span><output id="enrouteOut"></output></span>
+            <input type="range" id="enroute" min="0" max="10" step="0.01">
+            <span class="src" id="enrouteSrc"></span>
+          </label>
+          <label class="slider">
+            <span class="top"><span class="label">Arrival sequencing and holding</span><output id="holdOut"></output></span>
+            <input type="range" id="hold" min="0" max="20" step="0.01">
+            <span class="src" id="holdSrc"></span>
+          </label>
+          <label class="slider">
+            <span class="top"><span class="label">Speed while holding</span><output id="speedOut"></output></span>
+            <input type="range" id="speed" min="160" max="250" step="5">
+            <span class="src" id="speedSrc"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Where the miles go</h2>
+          <div class="seg" id="units" role="group" aria-label="Units">
+            <button type="button" data-u="mi" aria-pressed="true">mi</button><button type="button" data-u="km" aria-pressed="false">km</button><button type="button" data-u="nm" aria-pressed="false">NM</button>
+          </div>
+        </div>
+        <div class="bars" id="bars"></div>
+        <div class="bar-key"><span><i class="g"></i>Great circle</span><span><i class="d"></i>Airspace detour</span><span><i class="e"></i>En-route extension</span><span><i class="h"></i>Arrival holding</span></div>
+        <div class="table-scroll"><table id="breakdown"></table></div>
+        <p class="small" id="ellipsoid"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Cost per mile</h2><span class="small">Which distance goes under the fare?</span></div>
+        <div class="fares">
+          <label class="fare a"><span class="label">Fare, carrier A</span><span class="in">$<input type="number" id="fareA" min="1" step="1" value="1000" inputmode="decimal"></span></label>
+          <label class="fare b"><span class="label">Fare, carrier B</span><span class="in">$<input type="number" id="fareB" min="1" step="1" value="1000" inputmode="decimal"></span></label>
+        </div>
+        <div class="table-scroll"><table id="cpm"></table></div>
+        <p class="verdict" id="verdict"></p>
+      </section>
+    </div>
+  </main>
+
+  <section class="method" aria-labelledby="mHead">
+    <h2 id="mHead">How the numbers are built</h2>
+    <div class="cols">
+      <section>
+        <h3>1 · Great circle: what the ticket covers</h3>
+        <p>The shortest distance over the Earth's surface between the two airports, on a sphere of mean radius 3,958.8 statute miles (6,371 km):</p>
+        <pre class="formula">a = sin²(Δφ/2) + cos φ₁ · cos φ₂ · sin²(Δλ/2)
+d = 2R · asin(√a)</pre>
+        <p>Checked on every route against the WGS-84 ellipsoid with Karney's algorithm (GeographicLib). The sphere stays within about 0.5% of it, well inside the other uncertainties here.</p>
+      </section>
+      <section>
+        <h3>2 · Airspace detour</h3>
+        <p>The shortest path on the sphere that stays out of the airspace the carrier avoids. The closed regions are generalised flight information region (FIR) outlines. The path is found with a visibility graph over their convex corners and Dijkstra's algorithm.</p>
+        <p>For these outlines the path is exact. For a real flight it is a lower bound, because aircraft follow airways, keep clear of borders and choose routes around the wind.</p>
+      </section>
+      <section>
+        <h3>3 · En-route extension</h3>
+        <p>Even with nothing closed, flights do not fly the geometric line. Airways, sector boundaries and military areas add distance. In Europe the actual trajectory was 3.16% longer than the great circle in 2024 (EUROCONTROL). The US figure is about 3% (2022). Elsewhere 3% is assumed.</p>
+      </section>
+      <section>
+        <h3>4 · Arrival sequencing and holding</h3>
+        <p>Busy airports make arrivals queue in the last 40 NM, with vectors and holding patterns. EUROCONTROL publishes this as "additional ASMA time": 7.48 minutes at Heathrow in 2024, the highest among Europe's top 30 airports. Regional averages are used where no airport figure is published. Minutes become miles at the holding speed.</p>
+      </section>
+      <section>
+        <h3>Why it matters for a spend KPI</h3>
+        <p>The traveller bought a trip between two airports. A carrier that has to fly round a closed country burns more fuel, but delivers the same trip. Divide its fare by flown miles and it looks cheaper per mile than a carrier that flies straight, at the same fare.</p>
+        <p>Cost per mile should be computed on the great circle between the ticketed airports, from one consistent airport master list.</p>
+      </section>
+      <section>
+        <h3>Sanity check</h3>
+        <p id="sanity"></p>
+      </section>
+      <section class="wide">
+        <h3>Airspace status, as of 22 Nov 2026</h3>
+        <div class="table-scroll"><table class="status" id="status"></table></div>
+      </section>
+      <section>
+        <h3>With real flight data</h3>
+        <ol>
+          <li>Replace the model with ADS-B tracks (for example from the OpenSky Network) and measure each flight's actual distance.</li>
+          <li>Join the tracks to bookings by flight number and date.</li>
+          <li>Report flown-vs-great-circle by carrier and route as a sustainability and disruption metric, but keep it out of the price KPI.</li>
+        </ol>
+      </section>
+      <section>
+        <h3>Not modelled</h3>
+        <ul>
+          <li>Winds and jet-stream routing (for example the North Atlantic tracks)</li>
+          <li>Airway structure and departure procedures</li>
+          <li>Fuel or crew stops, and airspace closures that change daily</li>
+        </ul>
+        <p class="small">Outlines are simplified to about 0.35° and are not for navigation.</p>
+      </section>
+    </div>
+  </section>
+
+  <footer id="footer">
+    <span>Data: airports from OurAirports (public domain); land from Natural Earth (public domain); FIR outlines derived from the VATSpy Data Project (CC BY-SA 4.0).</span>
+    <span>Code: MIT licence.</span>
+  </footer>
+</div>
+<datalist id="airportList"></datalist>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/geographiclib-geodesic@2.1.1/geographiclib-geodesic.min.js"></script>
+<script>
+/*SCRIPT*/
+</script>

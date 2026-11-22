@@ -1,0 +1,18 @@
+{
+  "asOf": "2026-11-22",
+  "airspaces": {
+    "russia":   { "status": "Closed to carriers from 35+ countries, including the EU, UK, US and Canada. Chinese, Gulf, Turkish and Indian carriers still use it.", "source": "The Flying Engineer, Airspace closures 2026 (updated 13 Oct 2026); Skift, 2 Nov 2026", "url": "https://theflyingengineer.com/how-airspace-closures-affect-flights-2026/" },
+    "ukraine":  { "status": "Closed to all civil flights since February 2022.", "source": "Safe Airspace summary (Ukraine NOTAM 22 Sep 2026)", "url": "https://safeairspace.net/summary/" },
+    "belarus":  { "status": "US and Canada prohibit their operators; Italy advises avoiding it.", "source": "Safe Airspace summary (Sep 2026 entries)", "url": "https://safeairspace.net/summary/" },
+    "iran":     { "status": "Reopened to overflights, but France (12 Nov 2026) and Germany advise their operators not to enter.", "source": "Safe Airspace summary, 21 Nov 2026", "url": "https://safeairspace.net/summary/" },
+    "iraq":     { "status": "Open to overflights; France advises not to enter (12 Nov 2026), EASA advises avoiding it.", "source": "Safe Airspace summary, 21 Nov 2026", "url": "https://safeairspace.net/summary/" },
+    "pakistan": { "status": "Closed to Indian-registered and Indian-operated aircraft since 23 Apr 2025, now extended to 23 Dec 2026.", "source": "The Nation, 19 Nov 2026", "url": "https://www.nation.com.pk/19-Nov-2026/pakistan-extends-airspace-ban-indian-aircraft-dec-23" }
+  },
+  "carriers": {
+    "european": { "label": "Europe, UK or US", "avoids": ["russia", "ukraine", "belarus", "iran", "iraq"] },
+    "chinese":  { "label": "China", "avoids": ["ukraine"] },
+    "gulf":     { "label": "Gulf states", "avoids": ["ukraine"] },
+    "indian":   { "label": "India", "avoids": ["ukraine", "pakistan"] },
+    "none":     { "label": "No closures (pre-2022)", "avoids": [] }
+  }
+}

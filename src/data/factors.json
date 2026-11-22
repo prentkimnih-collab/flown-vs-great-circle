@@ -1,0 +1,18 @@
+{
+  "asOf": "2026-11-22",
+  "enroute": {
+    "europe": { "pct": 3.16, "label": "Europe, 2024", "source": "EUROCONTROL Performance Review Report 2024: horizontal en-route flight inefficiency of actual trajectories", "url": "https://www.eurocontrol.int/publication/performance-review-report-prr-2024" },
+    "us": { "pct": 3.0, "label": "US (CONUS), 2022", "source": "EUROCONTROL/FAA US–Europe comparison of ANS performance (Jan 2024): route extension, flights to/from the main 34 airports", "url": "https://transport.ec.europa.eu/system/files/2024-01/2024-01-US_Europe-comparison-ANS_performance.pdf" },
+    "default": { "pct": 3.0, "label": "Assumed", "source": "Assumption: no comparable published figure for this region; US level used", "url": null }
+  },
+  "terminal": {
+    "LHR": { "minutes": 7.48, "label": "London Heathrow, 2024", "source": "EUROCONTROL PRR 2024: additional ASMA time (last 40 NM), highest of Europe's top 30 airports", "url": "https://www.eurocontrol.int/publication/performance-review-report-prr-2024" },
+    "LGW": { "minutes": 6.02, "label": "London Gatwick, 2024", "source": "EUROCONTROL PRR 2024: additional ASMA time (last 40 NM)", "url": "https://www.eurocontrol.int/publication/performance-review-report-prr-2024" },
+    "LIS": { "minutes": 4.87, "label": "Lisbon, 2024", "source": "EUROCONTROL PRR 2024: additional ASMA time (last 40 NM)", "url": "https://www.eurocontrol.int/publication/performance-review-report-prr-2024" },
+    "_europe": { "minutes": 2.35, "label": "European average, 2022", "source": "US–Europe comparison (Jan 2024): additional time within the last 100 NM, main 34 European airports", "url": "https://transport.ec.europa.eu/system/files/2024-01/2024-01-US_Europe-comparison-ANS_performance.pdf" },
+    "_us": { "minutes": 2.22, "label": "US average, 2022", "source": "US–Europe comparison (Jan 2024): additional time within the last 100 NM, main 34 US airports", "url": "https://transport.ec.europa.eu/system/files/2024-01/2024-01-US_Europe-comparison-ANS_performance.pdf" },
+    "_other": { "minutes": 2.3, "label": "Assumed", "source": "Assumption: no comparable published figure; between the US and European averages", "url": null }
+  },
+  "holdSpeedKt": { "value": 220, "source": "Assumption: typical speed while sequenced or holding; the ICAO maximum holding speed is 230 kt up to 14,000 ft" },
+  "europeCountries": ["AL","AD","AM","AT","AZ","BA","BE","BG","CH","CY","CZ","DE","DK","EE","ES","FI","FR","GB","GE","GR","HR","HU","IE","IS","IT","LT","LU","LV","MC","MD","ME","MK","MT","NL","NO","PL","PT","RO","RS","SE","SI","SK","TR","UA","BY"]
+}
